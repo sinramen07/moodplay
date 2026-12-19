@@ -59,7 +59,10 @@ const VALID_UI_THEMES = new Set<UiThemeMode>(["dark", "light"]);
 const VALID_SIZES = new Set<ThumbnailSize>(["sm", "md", "lg"]);
 const VALID_ALIGNS = new Set<ThumbnailAlign>(["left", "center", "right"]);
 
-let cachedRaw: string | null = null;
+let cachedRaw: string | null | undefined = undefined;
+let cachedAlign: ThumbnailAlign = DEFAULT_DISPLAY_SETTINGS.thumbnailAlign;
+let sessionThumbnailAlign: ThumbnailAlign =
+  DEFAULT_DISPLAY_SETTINGS.thumbnailAlign;
 let cachedSettings: DisplaySettings = DEFAULT_DISPLAY_SETTINGS;
 
 let cachedCustomBgRaw: string | null | undefined = undefined;
@@ -79,12 +82,21 @@ function parseLuminance(value: unknown): number | null {
   return Math.max(0, Math.min(255, Math.round(value)));
 }
 
-function parseSettings(raw: string | null): DisplaySettings {
-  if (!raw) return DEFAULT_DISPLAY_SETTINGS;
+function parseSettings(
+  raw: string | null,
+  align: ThumbnailAlign = DEFAULT_DISPLAY_SETTINGS.thumbnailAlign,
+): DisplaySettings {
+  if (!raw) {
+    return align === DEFAULT_DISPLAY_SETTINGS.thumbnailAlign
+      ? DEFAULT_DISPLAY_SETTINGS
+      : { ...DEFAULT_DISPLAY_SETTINGS, thumbnailAlign: align };
+  }
   try {
     const parsed = JSON.parse(raw) as Partial<DisplaySettings> | null;
     if (!parsed || typeof parsed !== "object") {
-      return DEFAULT_DISPLAY_SETTINGS;
+      return align === DEFAULT_DISPLAY_SETTINGS.thumbnailAlign
+        ? DEFAULT_DISPLAY_SETTINGS
+        : { ...DEFAULT_DISPLAY_SETTINGS, thumbnailAlign: align };
     }
 
     return {
@@ -112,10 +124,8 @@ function parseSettings(raw: string | null): DisplaySettings {
         parsed.thumbnailSize && VALID_SIZES.has(parsed.thumbnailSize)
           ? parsed.thumbnailSize
           : DEFAULT_DISPLAY_SETTINGS.thumbnailSize,
-      thumbnailAlign:
-        parsed.thumbnailAlign && VALID_ALIGNS.has(parsed.thumbnailAlign)
-          ? parsed.thumbnailAlign
-          : DEFAULT_DISPLAY_SETTINGS.thumbnailAlign,
+      // Always initialize thumbnailAlign to center on fresh page load/revisit
+      thumbnailAlign: align,
       customBgBlur: clampBlur(parsed.customBgBlur),
       customBgLuminance: parseLuminance(parsed.customBgLuminance),
       customBgTone:
@@ -125,7 +135,9 @@ function parseSettings(raw: string | null): DisplaySettings {
           : null,
     };
   } catch {
-    return DEFAULT_DISPLAY_SETTINGS;
+    return align === DEFAULT_DISPLAY_SETTINGS.thumbnailAlign
+      ? DEFAULT_DISPLAY_SETTINGS
+      : { ...DEFAULT_DISPLAY_SETTINGS, thumbnailAlign: align };
   }
 }
 
@@ -139,9 +151,10 @@ export function getSettingsClientSnapshot(): DisplaySettings {
   }
   try {
     const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
-    if (raw !== cachedRaw) {
+    if (raw !== cachedRaw || cachedAlign !== sessionThumbnailAlign) {
       cachedRaw = raw;
-      cachedSettings = parseSettings(raw);
+      cachedAlign = sessionThumbnailAlign;
+      cachedSettings = parseSettings(raw, sessionThumbnailAlign);
     }
     return cachedSettings;
   } catch {
@@ -170,9 +183,19 @@ export function subscribeSettings(callback: () => void): () => void {
 export function writeSettings(next: DisplaySettings): void {
   if (typeof window === "undefined") return;
   try {
-    const serialized = JSON.stringify(next);
+    const nextAlign = VALID_ALIGNS.has(next.thumbnailAlign)
+      ? next.thumbnailAlign
+      : DEFAULT_DISPLAY_SETTINGS.thumbnailAlign;
+    sessionThumbnailAlign = nextAlign;
+
+    const persisted: DisplaySettings = {
+      ...next,
+      thumbnailAlign: DEFAULT_DISPLAY_SETTINGS.thumbnailAlign,
+    };
+    const serialized = JSON.stringify(persisted);
     cachedRaw = serialized;
-    cachedSettings = next;
+    cachedAlign = nextAlign;
+    cachedSettings = { ...persisted, thumbnailAlign: nextAlign };
     window.localStorage.setItem(SETTINGS_STORAGE_KEY, serialized);
     window.dispatchEvent(new Event(SETTINGS_CHANGE_EVENT));
   } catch {
