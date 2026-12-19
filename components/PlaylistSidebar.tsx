@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import {
   Bookmark,
   Check,
@@ -93,6 +93,7 @@ export function PlaylistSidebar({
   onSelectFavorite,
   onDeleteFavorite,
 }: PlaylistSidebarProps) {
+  const asideRef = useRef<HTMLElement | null>(null);
   const [urlInput, setUrlInput] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
   const [showFavorites, setShowFavorites] = useState(false);
@@ -107,13 +108,32 @@ export function PlaylistSidebar({
 
   useEffect(() => {
     if (!isOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
       }
     };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (asideRef.current?.contains(target)) return;
+      if (
+        target instanceof Element &&
+        target.closest("[data-sidebar-toggle='true']")
+      ) {
+        return;
+      }
+      onClose();
+    };
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+    };
   }, [isOpen, onClose]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -199,6 +219,7 @@ export function PlaylistSidebar({
 
       {/* Responsive Sidebar (PC: translucent w-80 lg:w-96, Mobile: slide overlay drawer) */}
       <aside
+        ref={asideRef}
         aria-label="재생목록 및 미니 플레이어"
         className={[
           "fixed inset-y-0 right-0 z-50 flex h-dvh w-[min(92vw,23rem)] md:w-80 lg:w-96 flex-col border-l backdrop-blur-2xl shadow-2xl",

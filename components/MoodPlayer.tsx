@@ -1693,6 +1693,7 @@ export function MoodPlayer() {
 
             <button
               type="button"
+              data-sidebar-toggle="true"
               onClick={(e) => {
                 e.currentTarget.blur();
                 setIsSidebarOpen((prev) => !prev);
