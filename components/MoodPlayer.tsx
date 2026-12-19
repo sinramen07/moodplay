@@ -135,6 +135,7 @@ export function MoodPlayer() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [view, setView] = useState<"discovery" | "player">("discovery");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Lyrics & missing-lyrics floating notice state
   const [isLyricsOpen, setIsLyricsOpen] = useState(false);
@@ -642,6 +643,7 @@ export function MoodPlayer() {
     playVideoAt,
     toggleMute,
     setVolume,
+    adjustVolume,
   } = useYouTubePlayer({
     initialPlaylistId: activePlaylist.id?.startsWith("smart:")
       ? null
@@ -1391,7 +1393,10 @@ export function MoodPlayer() {
     currentTrack,
   ]);
 
-  // Global keyboard shortcuts: Space (play/pause), Left/Right (-10s/+10s)
+  // Global keyboard shortcuts:
+  // - Space: play/pause
+  // - Up/Down: volume ±5%
+  // - Left/Right: background blur ±1px while Settings is open, otherwise seek ±10s
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -1413,18 +1418,34 @@ export function MoodPlayer() {
       if (e.code === "Space") {
         e.preventDefault();
         togglePlay();
+      } else if (e.code === "ArrowUp") {
+        e.preventDefault();
+        adjustVolume(5);
+      } else if (e.code === "ArrowDown") {
+        e.preventDefault();
+        adjustVolume(-5);
       } else if (e.code === "ArrowLeft") {
         e.preventDefault();
-        seekBy(-10);
+        if (isSettingsOpen) {
+          const currentBlur = getSettingsClientSnapshot().customBgBlur;
+          updateSettings({ customBgBlur: Math.max(0, currentBlur - 1) });
+        } else {
+          seekBy(-10);
+        }
       } else if (e.code === "ArrowRight") {
         e.preventDefault();
-        seekBy(10);
+        if (isSettingsOpen) {
+          const currentBlur = getSettingsClientSnapshot().customBgBlur;
+          updateSettings({ customBgBlur: Math.min(40, currentBlur + 1) });
+        } else {
+          seekBy(10);
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [togglePlay, seekBy]);
+  }, [togglePlay, seekBy, adjustVolume, isSettingsOpen]);
 
   const displayedTime = isSeeking ? seekDraft : currentTime;
   const progressPercent =
@@ -1647,6 +1668,8 @@ export function MoodPlayer() {
             )}
 
             <SettingsPopover
+              isOpen={isSettingsOpen}
+              onOpenChange={setIsSettingsOpen}
               settings={settings}
               effectiveUiTheme={uiTheme}
               activeToneHex={activeToneHex}
@@ -2183,7 +2206,7 @@ export function MoodPlayer() {
           ].join(" ")}
         >
           <p className="text-[11px] tracking-wide opacity-35">
-            Space 재생 · 일시정지 &nbsp;·&nbsp; ← / → 10초 이동
+            Space 재생 · 일시정지 &nbsp;·&nbsp; ← / → 10초 이동 &nbsp;·&nbsp; ↑ / ↓ 볼륨
           </p>
         </footer>
       )}

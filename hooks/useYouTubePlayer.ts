@@ -226,6 +226,8 @@ export function useYouTubePlayer({
   const [duration, setDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolumeState] = useState(80);
+  const volumeRef = useRef(80);
+  const isMutedRef = useRef(false);
 
   useEffect(() => {
     onEndedRef.current = onEnded;
@@ -338,7 +340,10 @@ export function useYouTubePlayer({
             onReady: (event) => {
               if (cancelled) return;
               playerRef.current = event.target;
-              event.target.setVolume(80);
+              event.target.setVolume(volumeRef.current);
+              if (isMutedRef.current) {
+                event.target.mute();
+              }
               setIsReady(true);
 
               const dur = event.target.getDuration();
@@ -685,27 +690,46 @@ export function useYouTubePlayer({
     if (!player) return;
     if (player.isMuted()) {
       player.unMute();
+      isMutedRef.current = false;
       setIsMuted(false);
     } else {
       player.mute();
+      isMutedRef.current = true;
       setIsMuted(true);
     }
   }, []);
 
   const setVolume = useCallback((nextVolume: number) => {
     const clamped = Math.max(0, Math.min(100, Math.round(nextVolume)));
+    volumeRef.current = clamped;
     setVolumeState(clamped);
     const player = playerRef.current;
-    if (!player) return;
+    if (!player) {
+      isMutedRef.current = clamped === 0;
+      setIsMuted(clamped === 0);
+      return;
+    }
     player.setVolume(clamped);
     if (clamped === 0) {
       player.mute();
+      isMutedRef.current = true;
       setIsMuted(true);
-    } else if (player.isMuted()) {
-      player.unMute();
+    } else {
+      if (player.isMuted()) {
+        player.unMute();
+      }
+      isMutedRef.current = false;
       setIsMuted(false);
     }
   }, []);
+
+  const adjustVolume = useCallback(
+    (delta: number) => {
+      const base = isMutedRef.current ? 0 : volumeRef.current;
+      setVolume(base + delta);
+    },
+    [setVolume],
+  );
 
   return {
     iframeRef,
@@ -726,5 +750,6 @@ export function useYouTubePlayer({
     playVideoAt,
     toggleMute,
     setVolume,
+    adjustVolume,
   };
 }

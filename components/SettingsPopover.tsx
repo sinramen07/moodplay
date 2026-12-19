@@ -13,6 +13,8 @@ import {
 } from "@/lib/settingsStore";
 
 interface SettingsPopoverProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
   settings: DisplaySettings;
   effectiveUiTheme: UiThemeMode;
   activeToneHex: string;
@@ -85,6 +87,8 @@ function ToggleSwitch({
 }
 
 export function SettingsPopover({
+  isOpen,
+  onOpenChange,
   settings,
   effectiveUiTheme,
   activeToneHex,
@@ -94,7 +98,6 @@ export function SettingsPopover({
   onResetCustomBg,
   onResetAll,
 }: SettingsPopoverProps) {
-  const [isOpen, setIsOpen] = useState(false);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -110,13 +113,13 @@ export function SettingsPopover({
         target &&
         !containerRef.current.contains(target)
       ) {
-        setIsOpen(false);
+        onOpenChange(false);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setIsOpen(false);
+        onOpenChange(false);
       }
     };
 
@@ -129,7 +132,7 @@ export function SettingsPopover({
       document.removeEventListener("touchstart", handlePointerDown);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onOpenChange]);
 
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -174,7 +177,7 @@ export function SettingsPopover({
         type="button"
         onClick={(e) => {
           e.currentTarget.blur();
-          setIsOpen((prev) => !prev);
+          onOpenChange(!isOpen);
         }}
         aria-label="화면 설정"
         aria-expanded={isOpen}
