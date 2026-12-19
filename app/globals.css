@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #2b2438;
+  color: #fafafa;
+}
+
+/* Adaptive UI color variables switched smoothly via [data-ui-theme="dark" | "light"] */
+[data-ui-theme="dark"] {
+  --ui-fg: #ffffff;
+  --ui-fg-muted: rgba(255, 255, 255, 0.7);
+  --ui-surface: rgba(255, 255, 255, 0.15);
+  --ui-surface-hover: rgba(255, 255, 255, 0.22);
+  --ui-lyrics-bg: rgba(255, 255, 255, 0.09);
+  --ui-border: rgba(255, 255, 255, 0.15);
+  --ui-accent: #ffffff;
+  --ui-accent-fg: #09090b;
+}
+
+[data-ui-theme="light"] {
+  --ui-fg: #18181b;
+  --ui-fg-muted: #3f3f46;
+  --ui-surface: rgba(0, 0, 0, 0.1);
+  --ui-surface-hover: rgba(0, 0, 0, 0.16);
+  --ui-lyrics-bg: rgba(0, 0, 0, 0.06);
+  --ui-border: rgba(0, 0, 0, 0.1);
+  --ui-accent: #18181b;
+  --ui-accent-fg: #fafafa;
+}
+
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.eq-bar-1 {
+  animation: eq-bar 0.78s ease-in-out infinite;
+}
+
+.eq-bar-2 {
+  animation: eq-bar 0.62s ease-in-out 0.18s infinite;
+}
+
+.eq-bar-3 {
+  animation: eq-bar 0.86s ease-in-out 0.34s infinite;
+}
+
+@keyframes eq-bar-x {
+  0%,
+  100% {
+    transform: scaleX(0.24);
+  }
+  50% {
+    transform: scaleX(1);
+  }
+}
+
+.eq-bar-x {
+  animation-name: eq-bar-x;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
