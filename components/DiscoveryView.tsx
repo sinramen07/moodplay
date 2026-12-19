@@ -189,7 +189,7 @@ export function DiscoveryView({
     "bg-[var(--ui-surface)] border-[var(--ui-border)] text-[var(--ui-fg)] placeholder:text-[var(--ui-fg-muted)] focus:border-[var(--ui-accent)] transition-colors duration-1000";
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-5 pt-24 pb-16 sm:px-8 sm:pt-28 sm:pb-20 space-y-10 text-[var(--ui-fg)] transition-colors duration-1000">
+    <div className="w-full max-w-3xl mx-auto px-5 pt-28 pb-16 sm:px-8 sm:pt-28 sm:pb-20 space-y-10 text-[var(--ui-fg)] transition-colors duration-1000">
       {/* Now Playing Return Banner */}
       {hasActiveTrack && isPlaying && (
         <button
@@ -495,7 +495,7 @@ export function DiscoveryView({
 
       {/* 2. Live Korea Top 100 Chart Section */}
       <section className="space-y-3.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-4 w-4 opacity-80" />
             <h2 className="text-sm sm:text-base font-semibold tracking-tight">
@@ -512,7 +512,7 @@ export function DiscoveryView({
             type="button"
             onClick={() => onSelectPreset(KOREA_TOP_100_PRESET, 0)}
             disabled={isLoadingPlaylist}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer active:scale-95 disabled:opacity-50 ${primaryBtn}`}
+            className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer active:scale-95 disabled:opacity-50 ${primaryBtn}`}
           >
             <Play className="h-3 w-3 fill-current" />
             <span>Top 100 전체 재생</span>

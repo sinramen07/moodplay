@@ -4,6 +4,8 @@ interface VerticalEqualizerProps {
   /** Which side of the thumbnail this vertical equalizer attaches to */
   side: "left" | "right";
   isPlaying: boolean;
+  /** Hide below md breakpoint when mobile keeps the thumbnail centered */
+  hideOnMobile?: boolean;
 }
 
 const BARS = [
@@ -20,7 +22,11 @@ const BARS = [
   { maxWidth: "w-5", resting: "scale-x-[0.34]", duration: "0.74s", delay: "0.12s" },
 ] as const;
 
-export function VerticalEqualizer({ side, isPlaying }: VerticalEqualizerProps) {
+export function VerticalEqualizer({
+  side,
+  isPlaying,
+  hideOnMobile = false,
+}: VerticalEqualizerProps) {
   const isRightEdge = side === "right";
 
   return (
@@ -30,7 +36,8 @@ export function VerticalEqualizer({ side, isPlaying }: VerticalEqualizerProps) {
         isPlaying ? "재생 중 세로 이퀄라이저" : "일시정지 세로 이퀄라이저"
       }
       className={[
-        "pointer-events-none absolute top-1/2 -translate-y-1/2 flex flex-col justify-center gap-1.5",
+        "pointer-events-none absolute top-1/2 -translate-y-1/2 flex-col justify-center gap-1.5",
+        hideOnMobile ? "hidden md:flex" : "flex",
         isRightEdge
           ? "left-full ml-3 sm:ml-4 items-start"
           : "right-full mr-3 sm:mr-4 items-end",

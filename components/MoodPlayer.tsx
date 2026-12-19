@@ -1451,25 +1451,52 @@ export function MoodPlayer() {
   const effectiveCustomBgBlur =
     view === "discovery" ? 20 : settings.customBgBlur;
 
-  const effectiveThumbnailSide: "left" | "center" | "right" = showLyricsBox
+  const desktopThumbnailSide: "left" | "center" | "right" = showLyricsBox
     ? settings.thumbnailAlign === "right"
       ? "right"
       : "left"
     : settings.thumbnailAlign;
 
+  // On mobile (< md), lyrics stack below the player so keep thumbnail centered
+  const mobileThumbnailSide: "left" | "center" | "right" = showLyricsBox
+    ? "center"
+    : settings.thumbnailAlign;
+
   const stageAlignClass =
-    effectiveThumbnailSide === "left"
+    settings.thumbnailAlign === "left"
       ? "items-start sm:pl-6 md:pl-10"
-      : effectiveThumbnailSide === "right"
+      : settings.thumbnailAlign === "right"
         ? "items-end sm:pr-6 md:pr-10"
         : "items-center";
 
-  const columnAlignClass =
-    effectiveThumbnailSide === "left"
+  const mobileColumnAlignClass =
+    mobileThumbnailSide === "left"
       ? "items-start text-left"
-      : effectiveThumbnailSide === "right"
+      : mobileThumbnailSide === "right"
         ? "items-end text-right"
         : "items-center text-center";
+
+  const desktopColumnAlignClass =
+    desktopThumbnailSide === "left"
+      ? "md:items-start md:text-left"
+      : desktopThumbnailSide === "right"
+        ? "md:items-end md:text-right"
+        : "md:items-center md:text-center";
+
+  const columnAlignClass = `${mobileColumnAlignClass} ${desktopColumnAlignClass}`;
+
+  const channelJustifyClass = [
+    mobileThumbnailSide === "left"
+      ? "justify-start"
+      : mobileThumbnailSide === "right"
+        ? "justify-end"
+        : "justify-center",
+    desktopThumbnailSide === "left"
+      ? "md:justify-start"
+      : desktopThumbnailSide === "right"
+        ? "md:justify-end"
+        : "md:justify-center",
+  ].join(" ");
 
   const VolumeIcon =
     effectiveVolume === 0
@@ -1544,122 +1571,124 @@ export function MoodPlayer() {
         </div>
       )}
 
-      {/* Minimal Top Bar */}
+      {/* Minimal Top Bar (2-row on mobile to prevent text wrapping/overflow, 1-row on sm+) */}
       <header
         className={[
-          "fixed inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5",
+          "fixed inset-x-0 top-0 z-20 flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-3 sm:px-8 sm:py-5",
           "transition-[padding] duration-500 ease-out",
           desktopSidebarShift,
         ].join(" ")}
       >
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.currentTarget.blur();
-              setView("discovery");
-            }}
-            className="text-xs font-medium tracking-[0.22em] uppercase opacity-75 hover:opacity-100 transition-colors duration-1000 cursor-pointer"
-          >
-            moodplay
-          </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.currentTarget.blur();
+            setView("discovery");
+          }}
+          className="self-start sm:self-auto shrink-0 whitespace-nowrap text-xs font-medium tracking-[0.22em] uppercase opacity-75 hover:opacity-100 transition-colors duration-1000 cursor-pointer"
+        >
+          moodplay
+        </button>
 
-          {view === "player" ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.currentTarget.blur();
-                setView("discovery");
-              }}
-              aria-label="차트 및 분위기 탐색 화면으로 이동"
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-1000 cursor-pointer ${pillBorderClass}`}
-            >
-              <Compass className="h-3.5 w-3.5 opacity-80" />
-              <span>탐색</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.currentTarget.blur();
-                setView("player");
-              }}
-              aria-label="플레이어 화면으로 이동"
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-1000 cursor-pointer ${pillBorderClass}`}
-            >
-              <Disc3
-                className={`h-3.5 w-3.5 opacity-80 ${isPlaying ? "animate-spin" : ""}`}
-              />
-              <span>플레이어</span>
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {view === "player" && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.currentTarget.blur();
-                handleToggleLyrics();
-              }}
-              aria-label={showLyricsBox ? "가사 닫기" : "가사 보기"}
-              aria-pressed={showLyricsBox}
-              title="가사"
-              className={[
-                "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-1000 cursor-pointer",
-                showLyricsBox
-                  ? "border-transparent bg-[var(--ui-accent)] text-[var(--ui-accent-fg)]"
-                  : pillBorderClass,
-              ].join(" ")}
-            >
-              <FileText className="h-3.5 w-3.5 opacity-85" />
-              <span>가사</span>
-            </button>
-          )}
-
-          <SettingsPopover
-            settings={settings}
-            effectiveUiTheme={uiTheme}
-            activeToneHex={activeToneHex}
-            customBgImage={customBgImage}
-            pillBorderClass={pillBorderClass}
-            onUpdate={updateSettings}
-            onResetCustomBg={() => {
-              clearCustomBackgroundImage();
-              updateSettings({
-                backgroundStyle: "one-tone",
-                customBgBlur: DEFAULT_DISPLAY_SETTINGS.customBgBlur,
-                customBgLuminance: null,
-                customBgTone: null,
-              });
-            }}
-            onResetAll={() => {
-              clearCustomBackgroundImage();
-              writeSettings(DEFAULT_DISPLAY_SETTINGS);
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.currentTarget.blur();
-              setIsSidebarOpen((prev) => !prev);
-            }}
-            aria-label={isSidebarOpen ? "재생목록 닫기" : "재생목록 열기"}
-            aria-expanded={isSidebarOpen}
-            className={`inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors duration-1000 cursor-pointer ${pillBorderClass}`}
-          >
-            {isSidebarOpen ? (
-              <PanelRightClose className="h-3.5 w-3.5 opacity-85" />
+        <div className="flex w-full sm:flex-1 items-center justify-between gap-1.5 sm:gap-2 min-w-0">
+          <div className="flex items-center shrink-0">
+            {view === "player" ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  setView("discovery");
+                }}
+                aria-label="차트 및 분위기 탐색 화면으로 이동"
+                className={`inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border px-2.5 sm:px-3 text-xs font-medium transition-colors duration-1000 cursor-pointer ${pillBorderClass}`}
+              >
+                <Compass className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                <span>탐색</span>
+              </button>
             ) : (
-              <ListMusic className="h-3.5 w-3.5 opacity-85" />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  setView("player");
+                }}
+                aria-label="플레이어 화면으로 이동"
+                className={`inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border px-2.5 sm:px-3 text-xs font-medium transition-colors duration-1000 cursor-pointer ${pillBorderClass}`}
+              >
+                <Disc3
+                  className={`h-3.5 w-3.5 shrink-0 opacity-80 ${isPlaying ? "animate-spin" : ""}`}
+                />
+                <span>플레이어</span>
+              </button>
             )}
-            <span>재생목록</span>
-            <span className="tabular-nums opacity-60">
-              {safeIndex + 1}/{tracks.length}
-            </span>
-          </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {view === "player" && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  handleToggleLyrics();
+                }}
+                aria-label={showLyricsBox ? "가사 닫기" : "가사 보기"}
+                aria-pressed={showLyricsBox}
+                title="가사"
+                className={[
+                  "inline-flex h-8 sm:h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border px-2.5 sm:px-3 text-xs font-medium transition-colors duration-1000 cursor-pointer",
+                  showLyricsBox
+                    ? "border-transparent bg-[var(--ui-accent)] text-[var(--ui-accent-fg)]"
+                    : pillBorderClass,
+                ].join(" ")}
+              >
+                <FileText className="h-3.5 w-3.5 shrink-0 opacity-85" />
+                <span>가사</span>
+              </button>
+            )}
+
+            <SettingsPopover
+              settings={settings}
+              effectiveUiTheme={uiTheme}
+              activeToneHex={activeToneHex}
+              customBgImage={customBgImage}
+              pillBorderClass={pillBorderClass}
+              onUpdate={updateSettings}
+              onResetCustomBg={() => {
+                clearCustomBackgroundImage();
+                updateSettings({
+                  backgroundStyle: "one-tone",
+                  customBgBlur: DEFAULT_DISPLAY_SETTINGS.customBgBlur,
+                  customBgLuminance: null,
+                  customBgTone: null,
+                });
+              }}
+              onResetAll={() => {
+                clearCustomBackgroundImage();
+                writeSettings(DEFAULT_DISPLAY_SETTINGS);
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                setIsSidebarOpen((prev) => !prev);
+              }}
+              aria-label={isSidebarOpen ? "재생목록 닫기" : "재생목록 열기"}
+              aria-expanded={isSidebarOpen}
+              className={`inline-flex h-8 sm:h-9 shrink-0 whitespace-nowrap items-center gap-1.5 sm:gap-2 rounded-full border px-2.5 sm:px-3.5 text-xs font-medium transition-colors duration-1000 cursor-pointer ${pillBorderClass}`}
+            >
+              {isSidebarOpen ? (
+                <PanelRightClose className="h-3.5 w-3.5 shrink-0 opacity-85" />
+              ) : (
+                <ListMusic className="h-3.5 w-3.5 shrink-0 opacity-85" />
+              )}
+              <span>재생목록</span>
+              <span className="tabular-nums opacity-60">
+                {safeIndex + 1}/{tracks.length}
+              </span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1687,7 +1716,7 @@ export function MoodPlayer() {
       ) : (
         <main
           className={[
-            "relative z-10 flex flex-1 flex-col justify-center overflow-hidden px-5 pt-16 pb-10 sm:px-8",
+            "relative z-10 flex flex-1 flex-col justify-center overflow-hidden px-5 pt-24 pb-6 sm:px-8 sm:pt-16 sm:pb-10",
             "transition-[padding] duration-500 ease-out",
             desktopSidebarShift,
           ].join(" ")}
@@ -1696,9 +1725,9 @@ export function MoodPlayer() {
             className={[
               "mx-auto flex w-full max-w-5xl transition-all duration-500 ease-out",
               showLyricsBox
-                ? effectiveThumbnailSide === "right"
-                  ? "flex-col md:flex-row-reverse items-center justify-center gap-5 md:gap-8 lg:gap-12"
-                  : "flex-col md:flex-row items-center justify-center gap-5 md:gap-8 lg:gap-12"
+                ? desktopThumbnailSide === "right"
+                  ? "flex-col md:flex-row-reverse items-center justify-center gap-3.5 sm:gap-5 md:gap-8 lg:gap-12"
+                  : "flex-col md:flex-row items-center justify-center gap-3.5 sm:gap-5 md:gap-8 lg:gap-12"
                 : `flex-col ${stageAlignClass}`,
             ].join(" ")}
           >
@@ -1711,8 +1740,12 @@ export function MoodPlayer() {
             >
               {/* 1. Thumbnail Card + Directional Vertical Equalizer */}
               <div className="relative inline-flex items-center">
-                {settings.showEqualizer && effectiveThumbnailSide === "right" && (
-                  <VerticalEqualizer side="left" isPlaying={isPlaying} />
+                {settings.showEqualizer && desktopThumbnailSide === "right" && (
+                  <VerticalEqualizer
+                    side="left"
+                    isPlaying={isPlaying}
+                    hideOnMobile={showLyricsBox}
+                  />
                 )}
 
                 <ThumbnailArt
@@ -1726,38 +1759,45 @@ export function MoodPlayer() {
                   onTogglePlay={togglePlay}
                 />
 
-                {settings.showEqualizer && effectiveThumbnailSide === "left" && (
-                  <VerticalEqualizer side="right" isPlaying={isPlaying} />
+                {settings.showEqualizer && desktopThumbnailSide === "left" && (
+                  <VerticalEqualizer
+                    side="right"
+                    isPlaying={isPlaying}
+                    hideOnMobile={showLyricsBox}
+                  />
                 )}
               </div>
 
               {/* 2. Track Title & Channel Name (+ Center Inline Equalizer when Centered) */}
-              <div className="mt-4 sm:mt-5 w-full max-w-xs sm:max-w-sm md:max-w-md px-1">
+              <div
+                className={[
+                  "w-full max-w-xs sm:max-w-sm md:max-w-md px-1",
+                  showLyricsBox ? "mt-3 sm:mt-4 md:mt-5" : "mt-4 sm:mt-5",
+                ].join(" ")}
+              >
                 <h1
                   title={currentTrack.title}
                   className="truncate text-lg sm:text-xl font-semibold tracking-tight transition-colors duration-1000 ease-in-out"
                 >
                   {currentTrack.title}
                 </h1>
-                <div
-                  className={[
-                    "mt-1.5 flex items-center gap-2",
-                    effectiveThumbnailSide === "left"
-                      ? "justify-start"
-                      : effectiveThumbnailSide === "right"
-                        ? "justify-end"
-                        : "justify-center",
-                  ].join(" ")}
-                >
+                <div className={`mt-1.5 flex items-center gap-2 ${channelJustifyClass}`}>
                   {settings.showEqualizer &&
-                    effectiveThumbnailSide === "center" && (
+                    (mobileThumbnailSide === "center" ||
+                      desktopThumbnailSide === "center") && (
                       <span
                         aria-label={
                           isPlaying
                             ? "재생 중 이퀄라이저"
                             : "일시정지 이퀄라이저"
                         }
-                        className="inline-flex h-3.5 items-end gap-[2px] text-[var(--ui-accent)] opacity-85 transition-colors duration-1000 ease-in-out"
+                        className={[
+                          "h-3.5 items-end gap-[2px] text-[var(--ui-accent)] opacity-85 transition-colors duration-1000 ease-in-out",
+                          mobileThumbnailSide === "center" &&
+                          desktopThumbnailSide !== "center"
+                            ? "inline-flex md:hidden"
+                            : "inline-flex",
+                        ].join(" ")}
                       >
                         <span
                           className={`w-[3.5px] rounded-full bg-current origin-bottom ${
@@ -1786,7 +1826,12 @@ export function MoodPlayer() {
               </div>
 
             {/* 3. Playback Controls Row (Directly Below Title) */}
-            <div className="mt-4 sm:mt-5 flex items-center justify-center gap-3 sm:gap-5">
+            <div
+              className={[
+                "flex items-center justify-center gap-3 sm:gap-5",
+                showLyricsBox ? "mt-3 sm:mt-4 md:mt-5" : "mt-4 sm:mt-5",
+              ].join(" ")}
+            >
               <button
                 type="button"
                 onClick={(e) => {

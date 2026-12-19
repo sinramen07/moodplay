@@ -165,7 +165,7 @@ export function LyricsPanel({
     <section
       aria-label="가사"
       data-lyrics-panel="open"
-      className="group relative flex h-[200px] sm:h-[230px] md:h-[min(23rem,52dvh)] w-full flex-col justify-center overflow-hidden rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-lyrics-bg)] text-[var(--ui-fg)] shadow-xl backdrop-blur-md transition-colors duration-1000 ease-in-out"
+      className="group relative flex h-[min(12.5rem,24dvh)] sm:h-[min(14.5rem,27dvh)] md:h-[min(23rem,52dvh)] w-full flex-col justify-center overflow-hidden rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-lyrics-bg)] text-[var(--ui-fg)] shadow-xl backdrop-blur-md transition-colors duration-1000 ease-in-out"
     >
       {/* Hover-only subtle edit/delete icons when custom user lyrics are saved */}
       {effectiveSource.isCustom && !isEditing && (
@@ -241,7 +241,7 @@ export function LyricsPanel({
           <span>가사를 찾는 중…</span>
         </div>
       ) : effectiveSource.kind === "synced" ? (
-        <div className="flex flex-1 flex-col items-center justify-center overflow-hidden px-6 py-4 gap-3 sm:gap-3.5">
+        <div className="flex flex-1 flex-col items-center justify-center overflow-hidden px-5 py-3 sm:px-6 sm:py-4 gap-2 sm:gap-3.5">
           {visibleSyncedWindow.map(({ line, index, distance }) => {
             const isActive = index === activeLineIndex;
             const opacityClass = isActive

@@ -180,7 +180,7 @@ export function SettingsPopover({
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         title="화면 설정"
-        className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-1000 cursor-pointer ${pillBorderClass}`}
+        className={`inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-1000 cursor-pointer ${pillBorderClass}`}
       >
         <Settings
           className={`h-4 w-4 opacity-85 transition-transform duration-300 ${
@@ -193,7 +193,7 @@ export function SettingsPopover({
         <div
           role="dialog"
           aria-label="화면 설정"
-          className="absolute right-0 top-11 z-40 max-h-[82dvh] w-72 sm:w-80 overflow-y-auto rounded-2xl border border-white/15 bg-neutral-950/90 p-4 text-neutral-100 shadow-2xl backdrop-blur-2xl"
+          className="fixed right-4 top-20 sm:absolute sm:right-0 sm:top-11 z-40 max-h-[82dvh] w-[min(20rem,calc(100vw-2rem))] sm:w-80 overflow-y-auto rounded-2xl border border-white/15 bg-neutral-950/90 p-4 text-neutral-100 shadow-2xl backdrop-blur-2xl"
         >
           {/* Hidden Image File Input */}
           <input
